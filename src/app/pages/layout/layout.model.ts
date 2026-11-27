@@ -511,29 +511,21 @@ function navNodeFields(includeParent: boolean, parentOptions: DropdownOption<unk
 export function moduleGroupFields(): FieldConfig[] {
     return navNodeFields(false, [], [{ type: 'dropdown', key: 'icon', label: 'Icon', options: ICON_OPTIONS }]);
 }
-export function moduleFields(parentOptions: DropdownOption<unknown>[], physicalModuleOptions: DropdownOption<unknown>[]): FieldConfig[] {
+export function moduleFields(parentOptions: DropdownOption<unknown>[]): FieldConfig[] {
     return navNodeFields(true, parentOptions, [
         { type: 'dropdown', key: 'icon', label: 'Icon', options: ICON_OPTIONS },
         { type: 'text', key: 'description', label: 'Description', colSpan: 2 },
-        { type: 'text', key: 'modulePrivCode', label: 'Privilege Module Code' },
-        { type: 'checkbox', key: 'navigationEnabled', label: 'Navigation Enabled' },
-        { type: 'dropdown', key: 'physicalModuleCode', label: 'Physical Module Code', options: physicalModuleOptions }
+        { type: 'checkbox', key: 'navigationEnabled', label: 'Navigation Enabled' }
     ]);
 }
-export function categoryFields(parentOptions: DropdownOption<unknown>[], featureTypeOptions: DropdownOption<unknown>[]): FieldConfig[] {
+export function categoryFields(parentOptions: DropdownOption<unknown>[]): FieldConfig[] {
     return navNodeFields(true, parentOptions, [
         { type: 'dropdown', key: 'icon', label: 'Icon', options: ICON_OPTIONS },
-        { type: 'text', key: 'categoryKind', label: 'Category Kind' },
-        { type: 'dropdown', key: 'featureTypeCode', label: 'Feature Type', options: featureTypeOptions }
+        { type: 'text', key: 'categoryKind', label: 'Category Kind' }
     ]);
 }
-export function featureGroupFields(
-    navigationModuleOptions: DropdownOption<unknown>[],
-    featureTypeOptions: DropdownOption<unknown>[]
-): FieldConfig[] {
-    return navNodeFields(true, navigationModuleOptions, [
-        { type: 'dropdown', key: 'featureTypeCode', label: 'Feature Type', options: featureTypeOptions, required: true }
-    ]);
+export function featureGroupFields(categoryOptions: DropdownOption<unknown>[]): FieldConfig[] {
+    return navNodeFields(true, categoryOptions, []);
 }
 export function featureFields(
     parentOptions: DropdownOption<unknown>[],

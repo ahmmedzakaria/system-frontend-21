@@ -97,10 +97,9 @@ export class NavigationTreeComponent {
     }
 
     protected readonly groupFields = moduleGroupFields();
-    protected readonly moduleFieldsComputed = computed(() => moduleFields(this.groupOptions(), this.physicalModuleOptions()));
-    protected readonly categoryFieldsComputed = computed(() => categoryFields(this.moduleOptions(), this.physicalFeatureTypeOptions()));
-    protected readonly featureGroupFieldsComputed = computed(() => featureGroupFields(
-        this.moduleOptions(), this.physicalFeatureTypeOptions()));
+    protected readonly moduleFieldsComputed = computed(() => moduleFields(this.groupOptions()));
+    protected readonly categoryFieldsComputed = computed(() => categoryFields(this.moduleOptions()));
+    protected readonly featureGroupFieldsComputed = computed(() => featureGroupFields(this.categoryOptions()));
     protected readonly featureFieldsComputed = computed(() => featureFields(this.featureGroupOptions(),
         this.physicalModuleOptions(), this.physicalSubmoduleOptions(), this.physicalFeatureTypeOptions(), this.physicalFeatureOptions()));
 
@@ -274,11 +273,6 @@ export class NavigationTreeComponent {
         this.featureOriginalCodes.set(codes);
         this.featureSelectedCodes.set(new Set(codes));
         const initialValue = navNodeInitialValue(row);
-        if (level === 'featureGroups' && row?.parentId != null) {
-            const category = this.categories().find(candidate => candidate.id === row.parentId);
-            initialValue['parentId'] = category?.parentId ?? null;
-            initialValue['featureTypeCode'] = category?.featureTypeCode ?? '';
-        }
         this.editorInitialValue.set(initialValue);
         this.editorOpen.set(true);
     }
