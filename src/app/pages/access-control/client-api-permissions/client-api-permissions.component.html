@@ -60,7 +60,7 @@
                 (selectionChanged)="toggle($event)"
             />
             <div class="save-bar">
-                <app-replacement-summary [summary]="state.summary()" />
+                <app-replacement-summary [summary]="state.summary()" [labelOf]="apiLabel" />
                 <app-button
                     label="Save API permissions"
                     icon="save"

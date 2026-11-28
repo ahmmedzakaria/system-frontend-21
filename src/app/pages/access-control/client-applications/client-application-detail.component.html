@@ -25,7 +25,7 @@
             <app-assignment-load-state [status]="apiState.status()" [error]="apiState.error()" (retry)="load()" />
             @if (apiState.status() === 'loaded') {
                 <app-assignment-checklist [items]="apiOptions()" [selectedKeys]="apiSelectedKeys()" [keyOf]="apiKey" [labelOf]="apiLabel" [detailOf]="apiDetail" (selectionChanged)="toggleApi($event)" />
-                <app-replacement-summary [summary]="apiState.summary()" />
+                <app-replacement-summary [summary]="apiState.summary()" [labelOf]="apiLabel" />
                 <app-button label="Replace API assignments" icon="save" [disabled]="!apiState.canSave()" (clicked)="saveApis()" />
             }
         </div>
@@ -37,7 +37,7 @@
             <app-assignment-load-state [status]="featureState.status()" [error]="featureState.error()" (retry)="load()" />
             @if (featureState.status() === 'loaded') {
                 <app-assignment-checklist [items]="privilegeOptions()" [selectedKeys]="featureSelectedKeys()" [keyOf]="privilegeKey" [labelOf]="privilegeLabel" [detailOf]="privilegeDetail" (selectionChanged)="toggleFeature($event)" />
-                <app-replacement-summary [summary]="featureState.summary()" />
+                <app-replacement-summary [summary]="featureState.summary()" [labelOf]="privilegeLabel" />
                 <app-button label="Replace feature assignments" icon="save" [disabled]="!featureState.canSave()" (clicked)="saveFeatures()" />
             }
         </div>

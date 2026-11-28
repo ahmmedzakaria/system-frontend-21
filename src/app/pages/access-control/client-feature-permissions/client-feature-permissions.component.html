@@ -34,7 +34,7 @@
         @if (state.status() === 'loaded' || state.status() === 'saving') {
             <app-assignment-checklist [items]="options()" [selectedKeys]="selectedKeys()" [keyOf]="keyOf" [labelOf]="labelOf" [detailOf]="detailOf" [groupOf]="groupOf"
                 [disabled]="state.status() === 'saving' || !canAssign()" searchPlaceholder="Search features, actions, or privilege codes" (selectionChanged)="toggle($event)" />
-            <div class="save-bar"><app-replacement-summary [summary]="state.summary()" /><app-button label="Save feature permissions" icon="save" [loading]="state.status() === 'saving'" [disabled]="!state.canSave() || !canAssign()" (clicked)="save()" /></div>
+            <div class="save-bar"><app-replacement-summary [summary]="state.summary()" [labelOf]="labelOf" /><app-button label="Save feature permissions" icon="save" [loading]="state.status() === 'saving'" [disabled]="!state.canSave() || !canAssign()" (clicked)="save()" /></div>
             @if (!canAssign()) { <p class="permission-note">You can review assignments, but your role cannot replace them.</p> }
         }
     </section>
