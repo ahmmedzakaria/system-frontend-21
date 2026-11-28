@@ -1,12 +1,19 @@
 <div class="page-header">
     <h2>Privileges</h2>
     <div class="header-actions">
-        <app-button *appAuthorizedUi="'privileges.manage'" label="New Privilege" icon="plus" variant="ghost" (clicked)="openCatalogEditor(null)" />
+        <app-button *appAuthorizedUi="'privileges.manage'" [label]="createLabel()" icon="plus" variant="ghost" (clicked)="createForActiveTab()" />
     </div>
 </div>
 @if(error()){<p class="error-message" role="alert">{{error()}}</p>}
 
-<div>
+<div class="tabs" role="tablist" aria-label="Privilege catalog levels">
+    <button type="button" class="tab" [class.active]="activeTab()==='privileges'" (click)="selectTab('privileges')">Privileges</button>
+    <button type="button" class="tab" [class.active]="activeTab()==='modules'" (click)="selectTab('modules')">Modules</button>
+    <button type="button" class="tab" [class.active]="activeTab()==='submodules'" (click)="selectTab('submodules')">Submodules</button>
+    <button type="button" class="tab" [class.active]="activeTab()==='features'" (click)="selectTab('features')">Features</button>
+</div>
+
+<div [hidden]="activeTab()!=='privileges'">
     <app-dynamic-list
             #catalogList
             [columns]="catalogColumns()"
@@ -17,13 +24,54 @@
             emptyMessage="Add the first privilege to get started."
     />
 </div>
+<div [hidden]="activeTab()!=='modules'">
+    <app-dynamic-list #moduleList [columns]="moduleColumns" [loadItems]="loadModules" [reloadKey]="catalog()" [pageSize]="10"
+        searchPlaceholder="Search modules…" emptyTitle="No modules yet" emptyMessage="Create the first privilege module." />
+</div>
+<div [hidden]="activeTab()!=='submodules'">
+    <app-dynamic-list #submoduleList [columns]="submoduleColumns" [loadItems]="loadSubmodules" [reloadKey]="catalog()" [pageSize]="10"
+        searchPlaceholder="Search submodules…" emptyTitle="No submodules yet" emptyMessage="Create a module, then add its submodules." />
+</div>
+<div [hidden]="activeTab()!=='features'">
+    <app-dynamic-list #featureList [columns]="featureColumns" [loadItems]="loadFeatures" [reloadKey]="catalog()" [pageSize]="10"
+        searchPlaceholder="Search features…" emptyTitle="No features yet" emptyMessage="Create a feature under a submodule and feature type." />
+</div>
 
 <app-modal [open]="catalogEditorOpen()" title="Privilege" [width]="640" (closed)="closeCatalogEditor()">
-    <p>Composed privilege code: <code>{{codePreview() || 'Enter 2+2+2+3+2 numeric code parts'}}</code></p>
+    @if (editingPrivilegeId !== null) {
+        <p>Composed privilege code: <code>{{codePreview() || 'Enter 2+2+2+3+2 numeric code parts'}}</code></p>
+    } @else if (selectedPrivilegeCodes().length) {
+        <p>Privilege codes to create: <code>{{selectedPrivilegeCodes().join(', ')}}</code></p>
+    }
     <app-dynamic-form #catalogForm="dynamicForm" [fields]="privilegeFields()" [initialValue]="catalogEditorInitialValue()" [columns]="2" (valueChange)="catalogEditorChanged($event)" (submitted)="saveCatalogEditor($event)" />
+    @if (editingPrivilegeId === null && availableActionGroups().length) {
+        <div class="action-groups" aria-label="Available privilege actions">
+            @for (group of availableActionGroups(); track group.key) {
+                <fieldset><legend>{{group.label}}</legend><div class="action-options">
+                    @for (action of group.actions; track action.actionCode) {
+                        <label><input type="checkbox" [checked]="selectedActionCodes().has(action.actionCode)"
+                            (change)="toggleAction(action.actionCode,$any($event.target).checked)">
+                            <span>{{action.actionName}}</span><code>{{action.actionCode}}</code></label>
+                    }
+                </div></fieldset>
+            }
+        </div>
+    }
     <div class="modal-actions">
         <app-button label="Cancel" variant="ghost" (clicked)="closeCatalogEditor()" />
         <app-button label="Save" icon="save" (clicked)="catalogForm.submit()" />
+    </div>
+</app-modal>
+
+<app-modal [open]="hierarchyEditorOpen()" [title]="hierarchyEditorTitle()" [width]="640" (closed)="closeHierarchyEditor()">
+    <app-dynamic-form #hierarchyForm="dynamicForm" [fields]="hierarchyFields()" [initialValue]="hierarchyEditorInitialValue()"
+        [columns]="2" (valueChange)="hierarchyEditorChanged($event)" (submitted)="saveHierarchyEditor($event)" />
+    @if (hierarchyEditingId !== null) {
+        <p class="editor-note">Codes and parents are fixed after creation because they form existing privilege identities.</p>
+    }
+    <div class="modal-actions">
+        <app-button label="Cancel" variant="ghost" (clicked)="closeHierarchyEditor()" />
+        <app-button label="Save" icon="save" [disabled]="mutation.pending()" (clicked)="hierarchyForm.submit()" />
     </div>
 </app-modal>
 

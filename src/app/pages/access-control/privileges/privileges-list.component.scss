@@ -53,3 +53,15 @@
   gap: var(--layout-space-2);
   margin-top: var(--layout-space-3);
 }
+
+.editor-note {
+  color: var(--text-muted);
+  font-size: var(--layout-font-size-sm);
+}
+
+.action-groups { display: grid; gap: var(--layout-space-2); margin-top: var(--layout-space-3); }
+.action-groups fieldset { border: var(--layout-border-width) solid var(--border); border-radius: var(--layout-radius-md); padding: var(--layout-space-2); }
+.action-groups legend { color: var(--text); font-weight: var(--layout-font-weight-semibold); padding: 0 var(--layout-space-1); }
+.action-options { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: var(--layout-space-2); }
+.action-options label { display: flex; align-items: center; gap: var(--layout-space-2); color: var(--text); cursor: pointer; }
+.action-options code { margin-left: auto; color: var(--text-muted); }

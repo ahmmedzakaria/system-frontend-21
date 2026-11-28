@@ -197,10 +197,25 @@ backend `@PrivilegeApi` enforcement remains authoritative.
 
 ## Phase 2 — Privileges
 
-- Route: `access-control/privileges` (2 tabs: Privilege Catalog, Sub Menus).
+- Route: `access-control/privileges` (Privileges, Modules, Submodules, and Features tabs).
 - Component: `privileges-list.component.ts`. Model: `privileges/privileges.model.ts`.
-- Backend endpoints: `privilege/list`, `privilege/save`, `privilege/sub-menu/list`,
-  `privilege/sub-menu/save`.
+- Backend endpoints: `privilege/list`, `privilege/search`, `privilege/definitions`,
+  `privilege/catalog`, `privilege/save`, and the hierarchy mutations
+  `privilege/{module,submodule,feature}/save`.
+- Modules can be created and renamed/activated through the Modules tab. Submodules
+  are created under an active module, and features are created under an active
+  submodule plus an existing active feature type. Existing code segments and parents
+  are immutable during edit because changing them would renumber privilege identities.
+- During feature creation, the feature code is generated as the next three-digit code
+  after the highest existing code for the selected submodule and feature type. The UI
+  displays this value as read-only and rejects a hierarchy that has exhausted `999`.
+- Privilege creation exposes the active actions as grouped checkboxes using the action
+  catalog categories that correspond to `PrivilegeAction`'s documented code ranges.
+  One privilege is created for every checked action; editing remains a single-record flow.
+- The Modules, Submodules, and Features lists bind their reload key to the complete
+  hierarchy response. This ensures their initial empty render is refreshed when the
+  asynchronous catalog request resolves, including when it resolves before the list
+  view children are available for an imperative reload.
 - `PrivilegeDto`: `id`, `privilegeCode` (server-generated from the module/submodule/
   featureType/feature/action codes below), module/submodule/featureType/feature/action
   code+name pairs, `subMenuId`/`subMenuName`/`subMenuUrl`, `active`.

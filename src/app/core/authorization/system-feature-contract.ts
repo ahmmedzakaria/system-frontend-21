@@ -88,7 +88,10 @@ export const SYSTEM_FEATURE_CONTRACTS: readonly SystemFeatureContract[] = [
         feature: 'privileges', routes: { '/access-control/privileges': 'privileges.view' },
         actions: { 'privileges.manage': 'privileges.manage', 'privileges.assign': 'privileges.assign' },
         endpoints: [endpoint('PRIVILEGE_LIST', 'privileges.view'), endpoint('PRIVILEGE_SEARCH', 'privileges.view'),
-            endpoint('PRIVILEGE_SAVE', 'privileges.manage'), endpoint('PRIVILEGE_ASSIGN_ROLE', 'privileges.assign'),
+            endpoint('PRIVILEGE_DEFINITIONS', 'privileges.view'), endpoint('PRIVILEGE_CATALOG', 'privileges.view'),
+            endpoint('PRIVILEGE_SAVE', 'privileges.manage'), endpoint('PRIVILEGE_MODULE_SAVE', 'privileges.manage'),
+            endpoint('PRIVILEGE_SUBMODULE_SAVE', 'privileges.manage'), endpoint('PRIVILEGE_FEATURE_SAVE', 'privileges.manage'),
+            endpoint('PRIVILEGE_ASSIGN_ROLE', 'privileges.assign'),
             endpoint('PRIVILEGE_ROLE_CODES', 'privileges.view'), endpoint('PRIVILEGE_IMPACT', 'privileges.view'),
             endpoint('PRIVILEGE_DEACTIVATE', 'privileges.manage')]
     },

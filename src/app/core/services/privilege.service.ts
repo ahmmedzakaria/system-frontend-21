@@ -2,7 +2,9 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '@nexacore/platform';
 import { ApiEndpoints } from '../api/api-endpoints';
-import { PrivilegeDto, PrivilegeRequestDto, PrivilegeImpactDto, PrivilegeDeactivateResultDto, PrivilegeFeatureDefinitionDto } from '../../pages/access-control/privileges/privileges.model';
+import { PrivilegeDto, PrivilegeRequestDto, PrivilegeImpactDto, PrivilegeDeactivateResultDto, PrivilegeFeatureDefinitionDto,
+    PrivilegeCatalogDto, PrivilegeModuleDto, PrivilegeModuleRequest, PrivilegeSubmoduleDto, PrivilegeSubmoduleRequest,
+    PrivilegeFeatureDto, PrivilegeFeatureRequest } from '../../pages/access-control/privileges/privileges.model';
 
 @Injectable({ providedIn: 'root' })
 export class PrivilegeService {
@@ -17,6 +19,10 @@ export class PrivilegeService {
     definitions(): Observable<PrivilegeFeatureDefinitionDto[]> {
         return this.api.post<PrivilegeFeatureDefinitionDto[]>(ApiEndpoints.PRIVILEGE_DEFINITIONS);
     }
+    catalog():Observable<PrivilegeCatalogDto> { return this.api.post<PrivilegeCatalogDto>(ApiEndpoints.PRIVILEGE_CATALOG); }
+    saveModule(request:PrivilegeModuleRequest):Observable<PrivilegeModuleDto> { return this.api.post<PrivilegeModuleDto>(ApiEndpoints.PRIVILEGE_MODULE_SAVE,request); }
+    saveSubmodule(request:PrivilegeSubmoduleRequest):Observable<PrivilegeSubmoduleDto> { return this.api.post<PrivilegeSubmoduleDto>(ApiEndpoints.PRIVILEGE_SUBMODULE_SAVE,request); }
+    saveFeature(request:PrivilegeFeatureRequest):Observable<PrivilegeFeatureDto> { return this.api.post<PrivilegeFeatureDto>(ApiEndpoints.PRIVILEGE_FEATURE_SAVE,request); }
 
     save(request: PrivilegeRequestDto): Observable<PrivilegeDto> {
         return this.api.post<PrivilegeDto>(ApiEndpoints.PRIVILEGE_SAVE, request);
