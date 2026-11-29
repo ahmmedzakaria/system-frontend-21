@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
-import { tap } from 'rxjs/operators';
-import { concatMap, from, of, toArray } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { of } from 'rxjs';
 import {
     ButtonComponent,
     DynamicFormComponent,
@@ -13,11 +13,10 @@ import {
 import { PrivilegeService } from '../../../core/services/privilege.service';
 import { AuthorizedUiDirective,AuthorizationPolicyService } from '@nexacore/platform';
 import {
-    PrivilegeDto,
+    PrivilegeDto, FeaturePrivilegeRow, groupPrivilegesByFeature,
     PrivilegeCatalogDto, PrivilegeModuleDto, PrivilegeSubmoduleDto, PrivilegeFeatureDto,
     PrivilegeModuleRequest, PrivilegeSubmoduleRequest, PrivilegeFeatureRequest,
     PrivilegeFeatureDefinitionDto, PrivilegeActionDefinitionDto,
-    PrivilegeRequestDto,
     privilegeFields,
     privilegeInitialValue, PrivilegeImpactDto, moduleFields, submoduleFields, featureFields, nextFeatureCode
 } from './privileges.model';
@@ -37,7 +36,6 @@ export class PrivilegesListComponent {
     protected readonly canManage=this.policy.privilegeAllowed('11010100180');
     protected readonly mutation=new MutationState();
     protected readonly error=signal<string|null>(null);
-    protected readonly catalogRows=signal<PrivilegeDto[]>([]);
     protected readonly impact=signal<PrivilegeImpactDto|null>(null);
     protected readonly impactOpen=signal(false);
     protected readonly deactivateConfirmOpen=signal(false);
@@ -62,7 +60,7 @@ export class PrivilegesListComponent {
 
     protected readonly catalogEditorOpen = signal(false);
     protected readonly catalogEditorInitialValue = signal<Record<string, unknown>>({});
-    protected readonly privilegeFields = computed(() => privilegeFields(this.definitions(), this.catalogEditorInitialValue(),this.editingPrivilegeId!==null));
+    protected readonly privilegeFields = computed(() => privilegeFields(this.definitions(), this.catalogEditorInitialValue(), false));
     protected readonly selectedActionCodes=signal<Set<string>>(new Set());
     protected readonly availableActionGroups=computed(()=>{
         const value=this.catalogEditorInitialValue();
@@ -76,7 +74,7 @@ export class PrivilegesListComponent {
         .filter(action=>this.selectedActionCodes().has(action.actionCode)).map(action=>action.privilegeCode));
     protected editingPrivilegeId: number | null = null;
 
-    private readonly catalogList = viewChild<DynamicListComponent<PrivilegeDto>>('catalogList');
+    private readonly catalogList = viewChild<DynamicListComponent<FeaturePrivilegeRow>>('catalogList');
     private readonly moduleList = viewChild<DynamicListComponent<PrivilegeModuleDto>>('moduleList');
     private readonly submoduleList = viewChild<DynamicListComponent<PrivilegeSubmoduleDto>>('submoduleList');
     private readonly featureList = viewChild<DynamicListComponent<PrivilegeFeatureDto>>('featureList');
@@ -90,15 +88,20 @@ export class PrivilegesListComponent {
         this.reloadHierarchy();
     }
 
-    protected readonly loadCatalog: DynamicListLoader<PrivilegeDto> = params =>
-        this.service.search(params.query,params.page-1,params.pageSize).pipe(tap(result=>this.catalogRows.set(result.items)));
+    protected readonly loadCatalog: DynamicListLoader<FeaturePrivilegeRow> = params => this.service.list().pipe(map(rows => {
+        const needle=(params.query??'').trim().toLowerCase();
+        const grouped=groupPrivilegesByFeature(rows).filter(row => !needle ||
+            `${row.privilegeCodes} ${row.moduleName} ${row.submoduleName} ${row.featureName} ${row.actionNames}`.toLowerCase().includes(needle));
+        const start=(params.page-1)*params.pageSize;
+        return {items:grouped.slice(start,start+params.pageSize),total:grouped.length};
+    }));
 
-    protected readonly catalogColumns=computed<ListColumnConfig<PrivilegeDto>[]>(() => [
-        { key: 'privilegeCode', header: 'Privilege Code' },
+    protected readonly catalogColumns=computed<ListColumnConfig<FeaturePrivilegeRow>[]>(() => [
+        { key: 'privilegeCodes', header: 'Privilege Codes' },
         { key: 'moduleName', header: 'Module' },
         { key: 'submoduleName', header: 'Submodule' },
         { key: 'featureName', header: 'Feature' },
-        { key: 'actionName', header: 'Action' },
+        { key: 'actionNames', header: 'Privileges' },
         { key: 'active', header: 'Status', type: 'badge', status: (row) => (row.active ? 'verified' : 'draft') },
         {
             key: 'actions',
@@ -106,9 +109,7 @@ export class PrivilegesListComponent {
             align: 'end',
             type: 'actions',
             actions: [
-                {icon:'eye',label:'Dependency impact',onClick:(row:PrivilegeDto)=>this.openImpact(row)},
-                ...(this.canManage() ? [{ icon: 'edit', label: 'Edit', onClick: (row:PrivilegeDto) => this.openCatalogEditor(row) },
-                    {icon:'ban',label:'Deactivate safely',danger:true,onClick:(row:PrivilegeDto)=>this.openDeactivate(row)}] : [])
+                ...(this.canManage() ? [{ icon: 'edit', label: 'Edit feature privileges', onClick: (row:FeaturePrivilegeRow) => this.openCatalogEditor(row) }] : [])
             ]
         }
     ]);
@@ -203,13 +204,14 @@ export class PrivilegesListComponent {
         const start=(page-1)*pageSize;return{items:filtered.slice(start,start+pageSize),total:filtered.length};
     }
 
-    protected openCatalogEditor(row: PrivilegeDto | null): void {
+    protected openCatalogEditor(row: FeaturePrivilegeRow | null): void {
         if(!this.canManage())return;
-        this.editingPrivilegeId = row?.id ?? null;
-        this.selectedActionCodes.set(new Set());
-        this.catalogEditorInitialValue.set(privilegeInitialValue(row));
+        const representative=row?.privileges[0]??null;
+        this.editingPrivilegeId = representative?.id ?? null;
+        this.selectedActionCodes.set(new Set(row?.privileges.filter(item=>item.active).map(item=>item.actionCode)??[]));
+        this.catalogEditorInitialValue.set(privilegeInitialValue(representative));
         this.catalogEditorOpen.set(true);
-        this.codePreview.set(row?.privilegeCode??''); this.error.set(null);
+        this.codePreview.set(''); this.error.set(null);
     }
 
     protected closeCatalogEditor(): void {
@@ -233,53 +235,20 @@ export class PrivilegesListComponent {
 
     protected saveCatalogEditor(value: Record<string, unknown>): void {
         if(!this.canManage() || !this.mutation.begin())return;
-        if(this.editingPrivilegeId===null){this.saveCreatedPrivileges(value);return;}
-        const code=`${value['moduleCode']??''}${value['submoduleCode']??''}${value['featureTypeCode']??''}${value['featureCode']??''}${value['actionCode']??''}`;
-        this.codePreview.set(code);
-        if(!/^\d{11}$/.test(code)){this.mutation.fail('Privilege code must contain 2+2+2+3+2 digits.');this.error.set(this.mutation.error());return;}
-        if(this.catalogRows().some(row=>row.privilegeCode===code && row.id!==this.editingPrivilegeId)){
-            this.mutation.fail('Privilege code collides with an existing catalog entry.');this.error.set(this.mutation.error());return;}
         const definition=this.definitions().find(item=>item.moduleCode===value['moduleCode'] && item.submoduleCode===value['submoduleCode']
             && item.featureTypeCode===value['featureTypeCode'] && item.featureCode===value['featureCode']);
-        const action=definition?.actions.find(item=>item.actionCode===value['actionCode']);
-        if(!definition || !action){this.mutation.fail('Select a valid module, submodule, feature type, feature, and action.');this.error.set(this.mutation.error());return;}
-        const request: PrivilegeRequestDto = {
-            id:this.editingPrivilegeId,
-            moduleCode: value['moduleCode'] as string,
-            moduleName: definition.moduleName,
-            submoduleCode: value['submoduleCode'] as string,
-            submoduleName: definition.submoduleName,
-            featureTypeCode: value['featureTypeCode'] as string,
-            featureTypeName: definition.featureTypeName,
-            featureCode: value['featureCode'] as string,
-            featureName: definition.featureName,
-            actionCode: value['actionCode'] as string,
-            actionName: action.actionName,
-            active: true
-        };
-        this.service.save(request).subscribe({next:() => {this.mutation.succeed();
+        if(!definition || this.selectedActionCodes().size===0){this.mutation.fail('Select a valid hierarchy and at least one privilege.');this.error.set(this.mutation.error());return;}
+        this.service.saveFeaturePrivileges({moduleCode:definition.moduleCode,submoduleCode:definition.submoduleCode,
+            featureTypeCode:definition.featureTypeCode,featureCode:definition.featureCode,
+            actionCodes:[...this.selectedActionCodes()]}).subscribe({next:() => {this.mutation.succeed();
             this.catalogEditorOpen.set(false);
             this.editingPrivilegeId = null;
             this.catalogList()?.reload();
-        },error:error=>this.fail(error,'Privilege save was rejected.')});
+        },error:error=>this.fail(error,'Feature privileges could not be saved.')});
     }
 
     protected toggleAction(actionCode:string,checked:boolean):void {
         this.selectedActionCodes.update(current=>{const next=new Set(current);checked?next.add(actionCode):next.delete(actionCode);return next;});
-    }
-
-    private saveCreatedPrivileges(value:Record<string,unknown>):void {
-        const definition=this.definitions().find(item=>item.moduleCode===value['moduleCode']&&item.submoduleCode===value['submoduleCode']
-            &&item.featureTypeCode===value['featureTypeCode']&&item.featureCode===value['featureCode']);
-        const actions=(definition?.actions??[]).filter(action=>this.selectedActionCodes().has(action.actionCode));
-        if(!definition||actions.length===0){this.mutation.fail('Select a valid hierarchy and at least one action.');this.error.set(this.mutation.error());return;}
-        const requests=actions.map(action=>({id:null,moduleCode:definition.moduleCode,moduleName:definition.moduleName,
-            submoduleCode:definition.submoduleCode,submoduleName:definition.submoduleName,featureTypeCode:definition.featureTypeCode,
-            featureTypeName:definition.featureTypeName,featureCode:definition.featureCode,featureName:definition.featureName,
-            actionCode:action.actionCode,actionName:action.actionName,active:true} satisfies PrivilegeRequestDto));
-        from(requests).pipe(concatMap(request=>this.service.save(request)),toArray()).subscribe({next:()=>{
-            this.mutation.succeed();this.catalogEditorOpen.set(false);this.selectedActionCodes.set(new Set());this.catalogList()?.reload();
-        },error:error=>{this.catalogList()?.reload();this.fail(error,'One or more privileges could not be created. Reloaded the list to show any completed actions.');}});
     }
 
     private actionGroupLabel(group:string):string {return ({READ_ONLY:'Read-only and low-impact',DATA_CHANGE:'Data creation and modification',

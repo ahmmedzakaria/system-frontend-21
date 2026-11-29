@@ -89,7 +89,7 @@ export const SYSTEM_FEATURE_CONTRACTS: readonly SystemFeatureContract[] = [
         actions: { 'privileges.manage': 'privileges.manage', 'privileges.assign': 'privileges.assign' },
         endpoints: [endpoint('PRIVILEGE_LIST', 'privileges.view'), endpoint('PRIVILEGE_SEARCH', 'privileges.view'),
             endpoint('PRIVILEGE_DEFINITIONS', 'privileges.view'), endpoint('PRIVILEGE_CATALOG', 'privileges.view'),
-            endpoint('PRIVILEGE_SAVE', 'privileges.manage'), endpoint('PRIVILEGE_MODULE_SAVE', 'privileges.manage'),
+            endpoint('PRIVILEGE_SAVE', 'privileges.manage'), endpoint('PRIVILEGE_FEATURE_PRIVILEGES_SAVE', 'privileges.manage'), endpoint('PRIVILEGE_MODULE_SAVE', 'privileges.manage'),
             endpoint('PRIVILEGE_SUBMODULE_SAVE', 'privileges.manage'), endpoint('PRIVILEGE_FEATURE_SAVE', 'privileges.manage'),
             endpoint('PRIVILEGE_ASSIGN_ROLE', 'privileges.assign'),
             endpoint('PRIVILEGE_ROLE_CODES', 'privileges.view'), endpoint('PRIVILEGE_IMPACT', 'privileges.view'),
@@ -98,7 +98,7 @@ export const SYSTEM_FEATURE_CONTRACTS: readonly SystemFeatureContract[] = [
     {
         feature: 'layout', routes: { '/layout/profiles': 'layout.view', '/layout/navigation-tree': 'layout.view',
             '/layout/public-navigation': 'layout.view' },
-        actions: { 'layout.manage': 'layout.manage' },
+        actions: { 'layout.manage': 'layout.manage', 'public-layout.manage': 'public-layout.manage' },
         endpoints: [endpoint('LAYOUT_PROFILE_LIST', 'layout.view'), endpoint('LAYOUT_PROFILE_SAVE', 'layout.manage'),
             endpoint('LAYOUT_UI_POLICY_LIST', 'layout.view'), endpoint('LAYOUT_UI_POLICY_SAVE', 'layout.manage'),
             endpoint('LAYOUT_ROUTE_POLICY_LIST', 'layout.view'), endpoint('LAYOUT_ROUTE_POLICY_SAVE', 'layout.manage'),

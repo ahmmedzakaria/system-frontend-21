@@ -20,6 +20,57 @@ export interface PrivilegeDto {
     active: boolean;
 }
 
+export interface FeaturePrivilegeRow {
+    featureKey: string;
+    moduleCode: string;
+    moduleName: string;
+    submoduleCode: string;
+    submoduleName: string;
+    featureTypeCode: string;
+    featureTypeName: string;
+    featureCode: string;
+    featureName: string;
+    privilegeCodes: string;
+    actionNames: string;
+    active: boolean;
+    privileges: PrivilegeDto[];
+}
+
+export interface FeaturePrivilegesSaveRequest {
+    moduleCode: string;
+    submoduleCode: string;
+    featureTypeCode: string;
+    featureCode: string;
+    actionCodes: string[];
+}
+
+export function groupPrivilegesByFeature(rows: PrivilegeDto[]): FeaturePrivilegeRow[] {
+    const groups = new Map<string, PrivilegeDto[]>();
+    for (const row of rows) {
+        const key = `${row.moduleCode}:${row.submoduleCode}:${row.featureTypeCode}:${row.featureCode}`;
+        groups.set(key, [...(groups.get(key) ?? []), row]);
+    }
+    return [...groups.entries()].map(([featureKey, privileges]) => {
+        const first = privileges[0];
+        const active = privileges.filter(item => item.active);
+        return {
+            featureKey,
+            moduleCode: first.moduleCode,
+            moduleName: first.moduleName,
+            submoduleCode: first.submoduleCode,
+            submoduleName: first.submoduleName,
+            featureTypeCode: first.featureTypeCode,
+            featureTypeName: first.featureTypeName,
+            featureCode: first.featureCode,
+            featureName: first.featureName,
+            privilegeCodes: active.map(item => item.privilegeCode).join(', '),
+            actionNames: active.map(item => item.actionName).join(', '),
+            active: active.length > 0,
+            privileges
+        };
+    });
+}
+
 export interface PrivilegeImpactDto { privilegeId:number; privilegeCode:string; version:string; activeDependencies:Record<string,number>; totalActiveDependencies:number; }
 export interface PrivilegeDeactivateResultDto { deactivated:boolean; impact:PrivilegeImpactDto; }
 

@@ -4,7 +4,7 @@ import { ApiService } from '@nexacore/platform';
 import { ApiEndpoints } from '../api/api-endpoints';
 import { PrivilegeDto, PrivilegeRequestDto, PrivilegeImpactDto, PrivilegeDeactivateResultDto, PrivilegeFeatureDefinitionDto,
     PrivilegeCatalogDto, PrivilegeModuleDto, PrivilegeModuleRequest, PrivilegeSubmoduleDto, PrivilegeSubmoduleRequest,
-    PrivilegeFeatureDto, PrivilegeFeatureRequest } from '../../pages/access-control/privileges/privileges.model';
+    PrivilegeFeatureDto, PrivilegeFeatureRequest, FeaturePrivilegesSaveRequest } from '../../pages/access-control/privileges/privileges.model';
 
 @Injectable({ providedIn: 'root' })
 export class PrivilegeService {
@@ -26,6 +26,10 @@ export class PrivilegeService {
 
     save(request: PrivilegeRequestDto): Observable<PrivilegeDto> {
         return this.api.post<PrivilegeDto>(ApiEndpoints.PRIVILEGE_SAVE, request);
+    }
+
+    saveFeaturePrivileges(request: FeaturePrivilegesSaveRequest): Observable<PrivilegeDto[]> {
+        return this.api.post<PrivilegeDto[]>(ApiEndpoints.PRIVILEGE_FEATURE_PRIVILEGES_SAVE, request);
     }
 
     /** Full-replace: the given privilege codes become the role's entire privilege set. */

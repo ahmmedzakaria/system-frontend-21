@@ -247,6 +247,9 @@ Public Navigation uses `public-navigation/groups/list`+`save`,
 Changing tenant clears every dependent selection and result; changing client
 clears assignments and preview. Assignment writes use full replacement and the
 backend restores only necessary ancestor groups in the effective tree.
+Its mutation controls resolve the dedicated `public-layout.manage` UI policy;
+using the broader `layout.manage` policy hides them from users whose Public
+Layout Administrator privileges are granted independently.
 
 ### Layout Profiles / UI Policies / Client Assignment
 

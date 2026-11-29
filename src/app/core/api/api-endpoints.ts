@@ -70,6 +70,7 @@ export const ApiEndpoints = {
     PRIVILEGE_SUBMODULE_SAVE: { apiPath: 'system/privilege/submodule/save', actionType: ActionTypes.CREATE },
     PRIVILEGE_FEATURE_SAVE: { apiPath: 'system/privilege/feature/save', actionType: ActionTypes.CREATE },
     PRIVILEGE_SAVE: { apiPath: 'system/privilege/save', actionType: ActionTypes.CREATE },
+    PRIVILEGE_FEATURE_PRIVILEGES_SAVE: { apiPath: 'system/privilege/feature-privileges/save', actionType: ActionTypes.UPDATE },
     PRIVILEGE_ASSIGN_ROLE: { apiPath: 'system/privilege/assign-role', actionType: ActionTypes.CREATE },
     PRIVILEGE_ROLE_CODES: { apiPath: 'system/privilege/role-codes', actionType: ActionTypes.SEARCH },
     PRIVILEGE_IMPACT: { apiPath: 'system/privilege/impact', actionType: ActionTypes.SEARCH },
