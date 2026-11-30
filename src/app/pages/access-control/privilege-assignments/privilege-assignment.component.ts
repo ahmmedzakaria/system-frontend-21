@@ -50,7 +50,8 @@ export class PrivilegeAssignmentComponent {
     protected readonly canSaveAll=computed(()=>!!this.selectedClient()&&!!this.selectedRole()&&!!this.selectedUiPolicy()&&!!this.selectedRoutePolicy()
         &&!!this.roleSlot().version&&!this.savingAll()&&(['client','role','ui','route'] as SlotName[]).some(slot=>this.changed(slot)));
     protected readonly privilegeKey=(item:PrivilegeDto)=>item.privilegeCode;protected readonly privilegeLabel=(item:PrivilegeDto)=>item.actionName;
-    protected readonly privilegeDetail=(item:PrivilegeDto)=>item.privilegeCode;protected readonly privilegeGroup=()=>'';protected readonly codeLabel=(code:string)=>code;
+    protected readonly privilegeDetail=(item:PrivilegeDto)=>item.privilegeCode;protected readonly privilegeGroup=()=>'';
+    protected readonly codeLabel=(code:string)=>{const privilege=this.catalog().find(item=>item.privilegeCode===code);return privilege?`${privilege.actionName} (${code})`:code;};
 
     constructor(){forkJoin({catalog:this.privilegesApi.list(),clients:this.clientsApi.list(),roles:this.rolesApi.list(this.context.effectiveTenant()?.tenantId)})
         .subscribe({next:({catalog,clients,roles})=>{this.catalog.set(catalog);this.clients.set(clients.filter(row=>row.status==='ACTIVE'));this.roles.set(roles);

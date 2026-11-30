@@ -6,6 +6,7 @@ label{display:grid;gap:var(--layout-space-1);color:var(--text);font-weight:var(-
 .card-heading{display:flex;justify-content:space-between;align-items:center;gap:var(--layout-space-2);margin-bottom:var(--layout-space-3)}.card-heading h3{margin:0;color:var(--text)}.card-heading p{margin:.35rem 0 0;color:var(--text-muted)}
 .actions{display:flex;justify-content:flex-end;margin-top:var(--layout-space-3)}.state{padding:var(--layout-space-4);text-align:center;color:var(--text-muted)}
 .message{padding:var(--layout-space-2);border-radius:var(--layout-radius-md)}.message.error{color:var(--red);background:var(--red-soft)}.message.success{color:var(--success);background:var(--success-soft)}
+.change-summary{margin-top:var(--layout-space-3)}.summary-list{display:grid;gap:var(--layout-space-3)}.summary-list>section{padding-top:var(--layout-space-2);border-top:var(--layout-border-width) solid var(--border)}.summary-list>section:first-child{padding-top:0;border-top:0}.summary-list h4{margin:0 0 var(--layout-space-2);color:var(--text)}
 :host ::ng-deep .inline-checklist .group{grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))}:host ::ng-deep .inline-checklist .group h3{grid-column:1/-1}
 @media(max-width:600px){:host ::ng-deep .inline-checklist .group{grid-template-columns:1fr}}
 @media(max-width:900px){.assignment-grid,.filters{grid-template-columns:1fr}.page-header{align-items:stretch;flex-direction:column}}
