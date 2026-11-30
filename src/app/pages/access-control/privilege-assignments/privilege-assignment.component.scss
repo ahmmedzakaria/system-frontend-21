@@ -1,9 +1,11 @@
 :host{display:block}.page-header{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--layout-space-3);margin-bottom:var(--layout-space-3)}
 .page-header h2,.picker-heading h3{margin:0;color:var(--text)}.page-header p,.picker-heading p{margin:.35rem 0 0;color:var(--text-muted)}
 .assignment-panel{border:var(--layout-border-width) solid var(--border);border-radius:var(--layout-radius-lg);background:var(--surface);padding:var(--layout-space-3)}
-.target-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--layout-space-3);padding-bottom:var(--layout-space-3);border-bottom:var(--layout-border-width) solid var(--border)}
+.assignment-grid{display:grid;grid-template-columns:1fr;gap:var(--layout-space-3);margin-top:var(--layout-space-3)}.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--layout-space-3)}
 label{display:grid;gap:var(--layout-space-1);color:var(--text);font-weight:var(--layout-font-weight-medium)}select{width:100%;padding:.7rem;border:var(--layout-border-width) solid var(--border);border-radius:var(--layout-radius-md);background:var(--surface);color:var(--text)}
-.picker-heading{display:flex;justify-content:space-between;align-items:center;gap:var(--layout-space-2);margin:var(--layout-space-3) 0}.picker-heading span{color:var(--text-muted)}
+.card-heading{display:flex;justify-content:space-between;align-items:center;gap:var(--layout-space-2);margin-bottom:var(--layout-space-3)}.card-heading h3{margin:0;color:var(--text)}.card-heading p{margin:.35rem 0 0;color:var(--text-muted)}
 .actions{display:flex;justify-content:flex-end;margin-top:var(--layout-space-3)}.state{padding:var(--layout-space-4);text-align:center;color:var(--text-muted)}
 .message{padding:var(--layout-space-2);border-radius:var(--layout-radius-md)}.message.error{color:var(--red);background:var(--red-soft)}.message.success{color:var(--success);background:var(--success-soft)}
-@media(max-width:720px){.target-grid{grid-template-columns:1fr}.page-header{align-items:stretch;flex-direction:column}}
+:host ::ng-deep .inline-checklist .group{grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))}:host ::ng-deep .inline-checklist .group h3{grid-column:1/-1}
+@media(max-width:600px){:host ::ng-deep .inline-checklist .group{grid-template-columns:1fr}}
+@media(max-width:900px){.assignment-grid,.filters{grid-template-columns:1fr}.page-header{align-items:stretch;flex-direction:column}}

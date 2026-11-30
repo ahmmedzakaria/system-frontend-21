@@ -4,7 +4,7 @@ import { ApiService } from '@nexacore/platform';
 import { ApiEndpoints } from '../api/api-endpoints';
 import { PrivilegeDto, PrivilegeRequestDto, PrivilegeImpactDto, PrivilegeDeactivateResultDto, PrivilegeFeatureDefinitionDto,
     PrivilegeCatalogDto, PrivilegeModuleDto, PrivilegeModuleRequest, PrivilegeSubmoduleDto, PrivilegeSubmoduleRequest,
-    PrivilegeFeatureDto, PrivilegeFeatureRequest, FeaturePrivilegesSaveRequest } from '../../pages/access-control/privileges/privileges.model';
+    PrivilegeFeatureDto, PrivilegeFeatureRequest, FeaturePrivilegesSaveRequest, PrivilegeAssignmentBundleRequest } from '../../pages/access-control/privileges/privileges.model';
 
 @Injectable({ providedIn: 'root' })
 export class PrivilegeService {
@@ -35,6 +35,10 @@ export class PrivilegeService {
     /** Full-replace: the given privilege codes become the role's entire privilege set. */
     assignToRole(roleId: number, privilegeCodes: string[], version: string): Observable<void> {
         return this.api.post<void>(ApiEndpoints.PRIVILEGE_ASSIGN_ROLE, { roleId, privilegeCodes, version });
+    }
+
+    saveAssignmentBundle(request:PrivilegeAssignmentBundleRequest):Observable<void> {
+        return this.api.post<void>(ApiEndpoints.PRIVILEGE_ASSIGNMENT_BUNDLE_SAVE,request);
     }
 
     roleCodes(roleId: number): Observable<string[]> {

@@ -1,35 +1,15 @@
-<div class="page-header">
-    <div><h2>Privilege Assignments</h2><p>Manage privilege-code assignments from one workspace.</p></div>
-    <app-button label="Reload" icon="refresh-cw" variant="ghost" (clicked)="reload()" />
-</div>
-
-@if (error()) { <p class="message error" role="alert">{{error()}}</p> }
-@if (success()) { <p class="message success" role="status">{{success()}}</p> }
-
-<section class="assignment-panel">
-    <div class="target-grid">
-        <label>Assignment type
-            <select [ngModel]="assignmentType()" (ngModelChange)="typeChanged($event)">
-                @for(option of typeOptions();track option.value){<option [ngValue]="option.value">{{option.label}}</option>}
-            </select>
-        </label>
-        <label>Target
-            <select [ngModel]="targetKey()" (ngModelChange)="targetChanged($event)" [disabled]="!targets().length">
-                <option value="">Select a target</option>
-                @for(option of targets();track option.key){<option [value]="option.key">{{option.label}}</option>}
-            </select>
-        </label>
-    </div>
-
-    @if(status()==='loading'){<p class="state">Loading assignment…</p>}
-    @if(status()==='loaded'||status()==='saving'){
-        <div class="picker-heading"><div><h3>Privileges</h3><p>Select the complete privilege set for this target.</p></div>
-            <span>{{selectedCodes().size}} selected</span></div>
-        <app-assignment-checklist [items]="privileges()" [selectedKeys]="selectedCodes()" [keyOf]="privilegeKey"
-            [labelOf]="privilegeLabel" [detailOf]="privilegeDetail" [groupOf]="privilegeGroup"
-            (selectionChanged)="togglePrivilege($event)" />
-        <app-replacement-summary [summary]="summary()" [version]="versionLabel()" [labelOf]="codeLabel" />
-        <div class="actions"><app-button label="Save Assignment" icon="save" [disabled]="!canSave()"
-            [loading]="status()==='saving'" (clicked)="save()" /></div>
-    }
+<div class="page-header"><div><h2>Privilege Assignments</h2><p>Review and manage all assignments by client and feature.</p></div></div>
+@if(pageError()){<p class="message error" role="alert">{{pageError()}}</p>}
+@if(pageSuccess()){<p class="message success" role="status">{{pageSuccess()}}</p>}
+<section class="assignment-panel filters">
+ <label>Client<select [ngModel]="clientId()" (ngModelChange)="clientChanged($event)">@for(client of clients();track client.id){<option [ngValue]="client.id">{{client.clientName}} ({{client.clientCode}})</option>}</select></label>
+ <label>Feature<select [ngModel]="featureKey()" (ngModelChange)="featureChanged($event)">@for(feature of features();track feature.key){<option [value]="feature.key">{{feature.label}}</option>}</select></label>
 </section>
+<div class="assignment-grid">
+ <section class="assignment-panel"><div class="card-heading"><div><h3>Client Feature Access</h3><p>{{selectedClient()?.clientName||'Select a client'}}</p></div></div><ng-container *ngTemplateOutlet="picker;context:{$implicit:'client',state:clientSlot()}"/></section>
+ <section class="assignment-panel"><div class="card-heading"><div><h3>Role Privileges</h3><p>Select a role for the effective tenant.</p></div></div><label>Role<select [ngModel]="roleId()" (ngModelChange)="roleChanged($event)"><option [ngValue]="null">Select a role</option>@for(role of roles();track role.id){<option [ngValue]="role.id">{{role.name}} ({{role.roleCode}})</option>}</select></label>@if(roleId()){<ng-container *ngTemplateOutlet="picker;context:{$implicit:'role',state:roleSlot()}"/>}</section>
+ <section class="assignment-panel"><div class="card-heading"><div><h3>UI Policy Privileges</h3><p>Policies related to the selected client and feature.</p></div></div><label>UI policy<select [ngModel]="uiPolicyId()" (ngModelChange)="uiPolicyChanged($event)"><option [ngValue]="null">Select a policy</option>@for(policy of featureUiPolicies();track policy.id){<option [ngValue]="policy.id">{{policy.actionCode}} ({{policy.matchMode}})</option>}</select></label>@if(uiPolicyId()){<ng-container *ngTemplateOutlet="picker;context:{$implicit:'ui',state:uiSlot()}"/>}@else{<p class="state">No UI policy is assigned to this feature for the selected client.</p>}</section>
+ <section class="assignment-panel"><div class="card-heading"><div><h3>Route Policy Privileges</h3><p>Routes related to the selected client and feature.</p></div></div><label>Route policy<select [ngModel]="routeUrl()" (ngModelChange)="routeChanged($event)"><option value="">Select a route</option>@for(policy of featureRoutePolicies();track policy.routeUrl){<option [value]="policy.routeUrl">{{policy.routeUrl}} ({{policy.matchMode}})</option>}</select></label>@if(routeUrl()){<ng-container *ngTemplateOutlet="picker;context:{$implicit:'route',state:routeSlot()}"/>}@else{<p class="state">No route policy is assigned to this feature for the selected client.</p>}</section>
+</div>
+<div class="actions page-actions"><app-button label="Save All Assignments" icon="save" [disabled]="!canSaveAll()" [loading]="savingAll()" (clicked)="saveAll()"/></div>
+<ng-template #picker let-slot let-state="state">@if(state.loading){<p class="state">Loading privileges…</p>}@if(state.error){<p class="message error">{{state.error}}</p>}@if(state.success){<p class="message success">{{state.success}}</p>}@if(!state.loading&&!state.error){<app-assignment-checklist class="inline-checklist" [items]="featurePrivileges()" [selectedKeys]="selected(slot)" [keyOf]="privilegeKey" [labelOf]="privilegeLabel" [detailOf]="privilegeDetail" [groupOf]="privilegeGroup" (selectionChanged)="toggle(slot,$event)"/><app-replacement-summary [summary]="summary(slot)" [version]="state.version" [labelOf]="codeLabel"/>}</ng-template>

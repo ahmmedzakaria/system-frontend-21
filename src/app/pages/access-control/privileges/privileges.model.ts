@@ -44,6 +44,13 @@ export interface FeaturePrivilegesSaveRequest {
     actionCodes: string[];
 }
 
+export interface PrivilegeAssignmentBundleRequest {
+    client: { clientApplicationId:number; tenantId:number; privilegeCodes:string[] };
+    role: { roleId:number; version:string; privilegeCodes:string[] };
+    uiPolicy: { version:number; clientCode:string|null; actionCode:string; matchMode:'ANY'|'ALL'; active:boolean; privilegeCodes:string[] };
+    routePolicy: { clientCode:string; routeUrl:string; matchMode:'ANY'|'ALL'; privilegeCodes:string[] };
+}
+
 export function groupPrivilegesByFeature(rows: PrivilegeDto[]): FeaturePrivilegeRow[] {
     const groups = new Map<string, PrivilegeDto[]>();
     for (const row of rows) {
