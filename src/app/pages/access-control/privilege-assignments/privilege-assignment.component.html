@@ -1,0 +1,35 @@
+<div class="page-header">
+    <div><h2>Privilege Assignments</h2><p>Manage privilege-code assignments from one workspace.</p></div>
+    <app-button label="Reload" icon="refresh-cw" variant="ghost" (clicked)="reload()" />
+</div>
+
+@if (error()) { <p class="message error" role="alert">{{error()}}</p> }
+@if (success()) { <p class="message success" role="status">{{success()}}</p> }
+
+<section class="assignment-panel">
+    <div class="target-grid">
+        <label>Assignment type
+            <select [ngModel]="assignmentType()" (ngModelChange)="typeChanged($event)">
+                @for(option of typeOptions();track option.value){<option [ngValue]="option.value">{{option.label}}</option>}
+            </select>
+        </label>
+        <label>Target
+            <select [ngModel]="targetKey()" (ngModelChange)="targetChanged($event)" [disabled]="!targets().length">
+                <option value="">Select a target</option>
+                @for(option of targets();track option.key){<option [value]="option.key">{{option.label}}</option>}
+            </select>
+        </label>
+    </div>
+
+    @if(status()==='loading'){<p class="state">Loading assignment…</p>}
+    @if(status()==='loaded'||status()==='saving'){
+        <div class="picker-heading"><div><h3>Privileges</h3><p>Select the complete privilege set for this target.</p></div>
+            <span>{{selectedCodes().size}} selected</span></div>
+        <app-assignment-checklist [items]="privileges()" [selectedKeys]="selectedCodes()" [keyOf]="privilegeKey"
+            [labelOf]="privilegeLabel" [detailOf]="privilegeDetail" [groupOf]="privilegeGroup"
+            (selectionChanged)="togglePrivilege($event)" />
+        <app-replacement-summary [summary]="summary()" [version]="versionLabel()" [labelOf]="codeLabel" />
+        <div class="actions"><app-button label="Save Assignment" icon="save" [disabled]="!canSave()"
+            [loading]="status()==='saving'" (clicked)="save()" /></div>
+    }
+</section>

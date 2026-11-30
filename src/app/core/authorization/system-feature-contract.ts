@@ -85,7 +85,8 @@ export const SYSTEM_FEATURE_CONTRACTS: readonly SystemFeatureContract[] = [
             endpoint('TENANT_REACTIVATE', 'tenants.manage-lifecycle'), endpoint('TENANT_CANCEL', 'tenants.manage-lifecycle')]
     },
     {
-        feature: 'privileges', routes: { '/access-control/privileges': 'privileges.view' },
+        feature: 'privileges', routes: { '/access-control/privileges': 'privileges.view',
+            '/access-control/privilege-assignments': 'privileges.view' },
         actions: { 'privileges.manage': 'privileges.manage', 'privileges.assign': 'privileges.assign' },
         endpoints: [endpoint('PRIVILEGE_LIST', 'privileges.view'), endpoint('PRIVILEGE_SEARCH', 'privileges.view'),
             endpoint('PRIVILEGE_DEFINITIONS', 'privileges.view'), endpoint('PRIVILEGE_CATALOG', 'privileges.view'),

@@ -21,6 +21,7 @@ import {
     privilegeInitialValue, PrivilegeImpactDto, moduleFields, submoduleFields, featureFields, nextFeatureCode
 } from './privileges.model';
 import { PageOperationService } from '../../../core/authorization/page-operation.service';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'app-privileges-list',
@@ -33,6 +34,7 @@ export class PrivilegesListComponent {
     private readonly service = inject(PrivilegeService);
     private readonly policy=inject(AuthorizationPolicyService);
     private readonly operations=inject(PageOperationService);
+    private readonly router=inject(Router);
     protected readonly canManage=this.policy.privilegeAllowed('11010100180');
     protected readonly mutation=new MutationState();
     protected readonly error=signal<string|null>(null);
@@ -148,6 +150,7 @@ export class PrivilegesListComponent {
     protected createLabel():string {
         return ({privileges:'New Privilege',modules:'New Module',submodules:'New Submodule',features:'New Feature'} as const)[this.activeTab()];
     }
+    protected openAssignments():void { void this.router.navigate(['/access-control/privilege-assignments']); }
 
     private openModuleEditor(row:PrivilegeModuleDto|null):void {
         if(!this.canManage())return;this.clearHierarchyEditing();this.editingModule=row;this.hierarchyEditingId=row?.id??null;

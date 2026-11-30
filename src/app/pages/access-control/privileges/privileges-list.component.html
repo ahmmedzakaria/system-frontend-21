@@ -1,6 +1,7 @@
 <div class="page-header">
     <h2>Privileges</h2>
     <div class="header-actions">
+        <app-button *appAuthorizedUi="'privileges.assign'" label="Assignments" icon="shield-check" variant="ghost" (clicked)="openAssignments()" />
         <app-button *appAuthorizedUi="'privileges.manage'" [label]="createLabel()" icon="plus" variant="ghost" (clicked)="createForActiveTab()" />
     </div>
 </div>

@@ -74,6 +74,11 @@ export const routes: Routes = [
                     import('./pages/access-control/privileges/privileges-list.component').then(m => m.PrivilegesListComponent),
             },
             {
+                path: 'access-control/privilege-assignments',
+                loadComponent: () =>
+                    import('./pages/access-control/privilege-assignments/privilege-assignment.component').then(m => m.PrivilegeAssignmentComponent),
+            },
+            {
                 path: 'access-control/tenants',
                 loadComponent: () =>
                     import('./pages/tenant/tenant-administration.component').then(m => m.TenantAdministrationComponent),
